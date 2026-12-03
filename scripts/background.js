@@ -6,7 +6,7 @@ const SETTINGS_KEY  = 'basSettings';
 const DEFAULT_SETTINGS = {
   defaultSearchCount: 30,
   delayMinSec: 10,
-  delayMaxSec: 10,
+  delayMaxSec: 15,
   delayFixed: true,
   coffeeBreakEnabled: false,
   coffeeBreakEvery: 5,

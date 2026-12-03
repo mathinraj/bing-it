@@ -21,7 +21,7 @@ const SETTINGS_KEY = 'basSettings';
 const DEFAULTS = {
   defaultSearchCount: 30,
   delayMinSec: 10,
-  delayMaxSec: 10,
+  delayMaxSec: 15,
   delayFixed: true,
   coffeeBreakEnabled: false,
   coffeeBreakEvery: 5,
@@ -38,6 +38,7 @@ const DEFAULTS = {
 const el = {
   defaultCount:  document.getElementById('defaultCount'),
   delayFixed:    document.getElementById('delayFixed'),
+  delayRandom:   document.getElementById('delayRandom'),
   delayMin:      document.getElementById('delayMin'),
   delayMax:      document.getElementById('delayMax'),
   delayMinLabel: document.getElementById('delayMinLabel'),
@@ -45,6 +46,7 @@ const el = {
   coffeeEnabled: document.getElementById('coffeeEnabled'),
   coffeeEvery:   document.getElementById('coffeeEvery'),
   coffeeFixed:   document.getElementById('coffeeFixed'),
+  coffeeRandom:  document.getElementById('coffeeRandom'),
   coffeeMin:     document.getElementById('coffeeMin'),
   coffeeMax:     document.getElementById('coffeeMax'),
   coffeeMinLabel:document.getElementById('coffeeMinLabel'),
@@ -53,8 +55,10 @@ const el = {
   useTrends:     document.getElementById('useTrends'),
   scrollEnabled: document.getElementById('scrollEnabled'),
   includeDelay:  document.getElementById('includeDelay'),
+  includeDelayRow: document.getElementById('includeDelayRow'),
   autoRun:       document.getElementById('autoRun'),
   autoSkip:      document.getElementById('autoSkip'),
+  autoSkipRow:   document.getElementById('autoSkipRow'),
   toast:         document.getElementById('toast')
 };
 
@@ -63,11 +67,13 @@ chrome.storage.local.get(SETTINGS_KEY, d => {
   const s = Object.assign({}, DEFAULTS, d[SETTINGS_KEY]);
   el.defaultCount.value    = s.defaultSearchCount;
   el.delayFixed.checked    = s.delayFixed;
+  el.delayRandom.checked   = !s.delayFixed;
   el.delayMin.value        = s.delayMinSec;
   el.delayMax.value        = s.delayMaxSec;
   el.coffeeEnabled.checked = s.coffeeBreakEnabled;
   el.coffeeEvery.value     = s.coffeeBreakEvery;
   el.coffeeFixed.checked   = s.coffeeBreakFixed;
+  el.coffeeRandom.checked  = !s.coffeeBreakFixed;
   el.coffeeMin.value       = s.coffeeBreakMinSec;
   el.coffeeMax.value       = s.coffeeBreakMaxSec;
   el.useTrends.checked     = s.useTrends;
@@ -83,31 +89,26 @@ chrome.storage.local.get(SETTINGS_KEY, d => {
 
 function syncDelayUI() {
   const fixed = el.delayFixed.checked;
-  el.delayMaxRow.style.display = fixed ? 'none' : '';
-  el.delayMinLabel.textContent = fixed ? 'Duration' : 'Minimum';
+  el.delayMaxRow.hidden = fixed;
+  el.delayMinLabel.textContent = fixed ? 'Wait' : 'Between';
 }
 
 function syncCoffeeUI() {
-  const on = el.coffeeEnabled.checked;
-  el.coffeeFields.style.opacity = on ? '1' : '0.35';
-  el.coffeeFields.style.pointerEvents = on ? 'auto' : 'none';
+  el.coffeeFields.hidden = !el.coffeeEnabled.checked;
 
   const fixed = el.coffeeFixed.checked;
-  el.coffeeMaxRow.style.display = fixed ? 'none' : '';
-  el.coffeeMinLabel.textContent = fixed ? 'Duration' : 'Minimum duration';
+  el.coffeeMaxRow.hidden = fixed;
+  el.coffeeMinLabel.textContent = fixed ? 'Pause for' : 'Between';
 }
 
 function syncBehaviorUI() {
   const scrollOn = el.scrollEnabled.checked;
-  el.includeDelay.disabled = !scrollOn;
-  el.includeDelay.closest('.toggle-row').style.opacity = scrollOn ? '1' : '0.35';
+  el.includeDelayRow.hidden = !scrollOn;
   if (!scrollOn) el.includeDelay.checked = false;
 }
 
 function syncAutoRunUI() {
-  const on = el.autoRun.checked;
-  el.autoSkip.disabled = !on;
-  el.autoSkip.closest('.toggle-row').style.opacity = on ? '1' : '0.35';
+  el.autoSkipRow.hidden = !el.autoRun.checked;
 }
 
 let toastTimer;
@@ -140,8 +141,11 @@ function save() {
 
 document.querySelectorAll('input').forEach(inp => {
   inp.addEventListener('change', () => {
-    if (inp === el.coffeeEnabled || inp === el.coffeeFixed) syncCoffeeUI();
-    if (inp === el.delayFixed) syncDelayUI();
+    if (inp === el.coffeeEnabled || inp === el.coffeeFixed || inp === el.coffeeRandom) syncCoffeeUI();
+    if (inp === el.delayRandom && inp.checked && +el.delayMax.value <= +el.delayMin.value) {
+      el.delayMax.value = (+el.delayMin.value || DEFAULTS.delayMinSec) + 5;
+    }
+    if (inp === el.delayFixed || inp === el.delayRandom) syncDelayUI();
     if (inp === el.scrollEnabled) syncBehaviorUI();
     if (inp === el.autoRun) syncAutoRunUI();
     save();
@@ -313,12 +317,12 @@ const TOUR_STEPS = [
   {
     target: 'card-delay',
     title: 'Delay Between Searches',
-    desc: 'After each search completes, the extension waits before doing the next one. "Fixed" means the same wait every time (e.g. 10 seconds). Turn it off for a random wait between a min and max value — this makes the pattern look more natural.'
+    desc: 'After each search, the extension waits before doing the next one. "Fixed" means the same wait every time (e.g. 10 seconds). "Random" picks a wait between two values each time, which looks more natural.'
   },
   {
     target: 'card-coffee',
     title: 'Coffee Break',
-    desc: 'This adds a longer pause after every few searches — like a real person taking a break. For example: after every 5 searches, wait 3–6 minutes. Great for making activity look less robotic. Disabled by default for faster sessions.'
+    desc: 'This adds a longer pause after every few searches, like a real person taking a break. For example: after every 5 searches, wait 3 to 6 minutes. Turn it on to see the options. Off by default for faster sessions.'
   },
   {
     target: 'card-behavior',

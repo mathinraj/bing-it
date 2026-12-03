@@ -25,7 +25,7 @@
           Tour
         </button>
       </div>
-      <p class="subtitle">bing it v1.6.0</p>
+      <p class="subtitle">bing it <span class="ver">v1.6.0</span> · changes save automatically</p>
     </header>
 
     <!-- Update banner -->
@@ -65,162 +65,157 @@
       <button class="pin-banner-opt-dismiss" id="opt-pin-dismiss">&times;</button>
     </div>
 
-    <!-- Default Search Count -->
-    <section class="card" id="card-count">
-      <div class="card-header">
-        <h2>Default Search Count</h2>
-        <span class="info-icon" tabindex="0" data-tooltip="Sets the starting number in the popup slider. Example: set to 35, and the popup will default to 35 searches every time you open it. You can always change it before clicking 'Bing it!'">i</span>
-      </div>
-      <p class="card-hint">Number of searches to run per session.</p>
-      <div class="field-row">
-        <label>Count</label>
-        <div class="input-group">
-          <input type="number" id="defaultCount" min="1" max="500" value="30">
-          <span class="unit">searches</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Delay -->
-    <section class="card" id="card-delay">
-      <div class="card-header">
-        <h2>Delay Between Searches</h2>
-        <span class="info-icon" tabindex="0" data-tooltip="How long to wait after each search before starting the next one. Fixed = same wait every time (e.g. 10s). Random = picks a random time between min and max (e.g. 10s–30s) to look more human.">i</span>
-      </div>
-      <p class="card-hint">Wait time after each search completes.</p>
-      <div class="field-row toggle-row">
-        <label for="delayFixed">Fixed delay (no randomization)</label>
-        <label class="switch">
-          <input type="checkbox" id="delayFixed" checked>
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div class="field-row">
-        <label id="delayMinLabel">Minimum</label>
-        <div class="input-group">
-          <input type="number" id="delayMin" min="10" max="600" value="10">
-          <span class="unit">sec</span>
-        </div>
-      </div>
-      <div class="field-row" id="delayMaxRow">
-        <label>Maximum</label>
-        <div class="input-group">
-          <input type="number" id="delayMax" min="10" max="600" value="10">
-          <span class="unit">sec</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Coffee break -->
-    <section class="card" id="card-coffee">
-      <div class="card-header">
-        <h2>Coffee Break</h2>
-        <span class="info-icon" tabindex="0" data-tooltip="Takes a longer pause after every few searches — like a real person stepping away. Example: after every 5 searches, pause for 3–6 minutes. This prevents rapid-fire patterns that look automated.">i</span>
-      </div>
-      <p class="card-hint">Longer pause every N searches to look natural.</p>
-      <div class="field-row toggle-row">
-        <label for="coffeeEnabled">Enable coffee break</label>
-        <label class="switch">
-          <input type="checkbox" id="coffeeEnabled">
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div id="coffeeFields">
-        <div class="field-row">
-          <label>Take a break every</label>
-          <div class="input-group">
-            <input type="number" id="coffeeEvery" min="2" max="50" value="5">
+    <!-- Session -->
+    <section class="group">
+      <h2 class="group-title">Session</h2>
+      <div class="card">
+        <div class="row" id="card-count">
+          <div class="row-text">
+            <label class="row-label" for="defaultCount">Default search count</label>
+            <p class="row-hint">The popup starts at this number. You can still change it before each run.</p>
+          </div>
+          <span class="num">
+            <input type="number" id="defaultCount" min="1" max="500" value="30">
             <span class="unit">searches</span>
+          </span>
+        </div>
+
+        <div class="row row--stack" id="card-delay">
+          <div class="row-main">
+            <div class="row-text">
+              <span class="row-label">Wait between searches</span>
+              <p class="row-hint">Random waits look more natural than the same pause every time.</p>
+            </div>
+            <div class="seg" role="radiogroup" aria-label="Wait between searches">
+              <input type="radio" name="delayMode" id="delayFixed" value="fixed" checked><label for="delayFixed">Fixed</label>
+              <input type="radio" name="delayMode" id="delayRandom" value="random"><label for="delayRandom">Random</label>
+            </div>
+          </div>
+          <div class="row-sub">
+            <span id="delayMinLabel">Wait</span>
+            <span class="num"><input type="number" id="delayMin" min="10" max="600" value="10" aria-label="Shortest wait in seconds"></span>
+            <span id="delayMaxRow" hidden>and <span class="num"><input type="number" id="delayMax" min="10" max="600" value="15" aria-label="Longest wait in seconds"></span></span>
+            <span>seconds</span>
           </div>
         </div>
-        <div class="field-row toggle-row">
-          <label for="coffeeFixed">Fixed duration (no randomization)</label>
+      </div>
+    </section>
+
+    <!-- Coffee breaks -->
+    <section class="group">
+      <h2 class="group-title">Coffee breaks</h2>
+      <div class="card" id="card-coffee">
+        <div class="row">
+          <div class="row-text">
+            <label class="row-label" for="coffeeEnabled">Take coffee breaks</label>
+            <p class="row-hint">A longer pause every few searches, like a person stepping away.</p>
+          </div>
           <label class="switch">
-            <input type="checkbox" id="coffeeFixed">
+            <input type="checkbox" id="coffeeEnabled">
             <span class="slider"></span>
           </label>
         </div>
-        <div class="field-row">
-          <label id="coffeeMinLabel">Minimum duration</label>
-          <div class="input-group">
-            <input type="number" id="coffeeMin" min="10" max="1800" value="180">
-            <span class="unit">sec</span>
+
+        <div class="reveal" id="coffeeFields" hidden>
+          <div class="row">
+            <div class="row-text">
+              <label class="row-label" for="coffeeEvery">Take a break every</label>
+            </div>
+            <span class="num">
+              <input type="number" id="coffeeEvery" min="2" max="50" value="5">
+              <span class="unit">searches</span>
+            </span>
           </div>
-        </div>
-        <div class="field-row" id="coffeeMaxRow">
-          <label>Maximum duration</label>
-          <div class="input-group">
-            <input type="number" id="coffeeMax" min="10" max="1800" value="360">
-            <span class="unit">sec</span>
+
+          <div class="row row--stack">
+            <div class="row-main">
+              <div class="row-text">
+                <span class="row-label">Break length</span>
+              </div>
+              <div class="seg" role="radiogroup" aria-label="Break length">
+                <input type="radio" name="coffeeMode" id="coffeeFixed" value="fixed"><label for="coffeeFixed">Fixed</label>
+                <input type="radio" name="coffeeMode" id="coffeeRandom" value="random" checked><label for="coffeeRandom">Random</label>
+              </div>
+            </div>
+            <div class="row-sub">
+              <span id="coffeeMinLabel">Between</span>
+              <span class="num"><input type="number" id="coffeeMin" min="10" max="1800" value="180" aria-label="Shortest break in seconds"></span>
+              <span id="coffeeMaxRow">and <span class="num"><input type="number" id="coffeeMax" min="10" max="1800" value="360" aria-label="Longest break in seconds"></span></span>
+              <span>seconds</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Behavior -->
-    <section class="card" id="card-behavior">
-      <div class="card-header">
-        <h2>Behavior</h2>
-        <span class="info-icon" tabindex="0" data-tooltip="Google Trends = uses real trending topics as search queries. Scroll = scrolls results like a real person reading. Include delay in reading = the wait timer runs during scrolling instead of after, making sessions faster.">i</span>
-      </div>
-      <div class="field-row toggle-row">
-        <div>
-          <label for="useTrends">Use Google Trends queries</label>
-          <p class="field-hint">Fetches real-time trending searches for your region. When disabled, only preloaded queries are used.</p>
+    <!-- Searching -->
+    <section class="group">
+      <h2 class="group-title">Searching</h2>
+      <div class="card" id="card-behavior">
+        <div class="row">
+          <div class="row-text">
+            <label class="row-label" for="useTrends">Use Google Trends queries</label>
+            <p class="row-hint">Searches today's trending topics for your region. Off uses only the built-in queries.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="useTrends" checked>
+            <span class="slider"></span>
+          </label>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="useTrends" checked>
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div class="field-row toggle-row">
-        <div>
-          <label for="scrollEnabled">Scroll results after searching</label>
-          <p class="field-hint">Scrolls the search results page to simulate reading. Disable for faster searches.</p>
+
+        <div class="row">
+          <div class="row-text">
+            <label class="row-label" for="scrollEnabled">Scroll results after searching</label>
+            <p class="row-hint">Scrolls the results page as if reading it. Off is faster.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="scrollEnabled">
+            <span class="slider"></span>
+          </label>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="scrollEnabled">
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div class="field-row toggle-row">
-        <div>
-          <label for="includeDelay">Include delay in reading time</label>
-          <p class="field-hint">The delay timer starts when result scrolling begins, so total wait = max(reading, delay) instead of reading + delay. Makes sessions faster.</p>
+
+        <div class="reveal" id="includeDelayRow" hidden>
+          <div class="row row--nested">
+            <div class="row-text">
+              <label class="row-label" for="includeDelay">Count reading time as the wait</label>
+              <p class="row-hint">The wait runs while it reads, so you wait for whichever is longer instead of both.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="includeDelay">
+              <span class="slider"></span>
+            </label>
+          </div>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="includeDelay">
-          <span class="slider"></span>
-        </label>
       </div>
     </section>
 
     <!-- Daily auto-run -->
-    <section class="card" id="card-autorun">
-      <div class="card-header">
-        <h2>Daily Auto-run</h2>
-        <span class="info-icon" tabindex="0" data-tooltip="Turn this on and you never have to open the popup. The first time you open bing.com each day, a session starts on its own with your default search count, in a background tab. It runs at most once a day.">i</span>
-      </div>
-      <p class="card-hint">Start a session on its own once a day.</p>
-      <div class="field-row toggle-row">
-        <div>
-          <label for="autoRun">Auto-run when I open Bing</label>
-          <p class="field-hint">The first time you open bing.com each day, it starts a session with your default search count.</p>
+    <section class="group">
+      <h2 class="group-title">Daily auto-run</h2>
+      <div class="card" id="card-autorun">
+        <div class="row">
+          <div class="row-text">
+            <label class="row-label" for="autoRun">Auto-run when I open Bing</label>
+            <p class="row-hint">The first time you open bing.com each day, a session starts on its own with your default search count.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoRun">
+            <span class="slider"></span>
+          </label>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="autoRun">
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div class="field-row toggle-row">
-        <div>
-          <label for="autoSkip">Skip if I already ran today</label>
-          <p class="field-hint">If you started a session yourself earlier today, auto-run waits until tomorrow.</p>
+
+        <div class="reveal" id="autoSkipRow" hidden>
+          <div class="row row--nested">
+            <div class="row-text">
+              <label class="row-label" for="autoSkip">Skip if I already ran today</label>
+              <p class="row-hint">If you started a session yourself earlier today, auto-run waits until tomorrow.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="autoSkip" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="autoSkip" checked>
-          <span class="slider"></span>
-        </label>
       </div>
     </section>
 
