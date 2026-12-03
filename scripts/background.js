@@ -15,7 +15,9 @@ const DEFAULT_SETTINGS = {
   coffeeBreakFixed: false,
   useTrends: true,
   includeDelayInReading: false,
-  scrollEnabled: false
+  scrollEnabled: false,
+  autoRunOnBing: false,
+  autoRunSkipIfRan: true
 };
 
 // ─── Utilities ───────────────────────────────────────────────
@@ -413,8 +415,9 @@ async function executeSearch() {
 
 // ─── Session lifecycle ───────────────────────────────────────
 
-async function startSession(count) {
+async function startSession(count, autoStarted = false) {
   await clearState();
+  await chrome.storage.local.set({ lastSessionAt: Date.now() });
 
   const settings = await loadSettings();
   const { queries, hasTrends, trendCount } = await buildQueries(count, settings);
@@ -433,6 +436,7 @@ async function startSession(count) {
     hasTrends,
     trendCount,
     nextSearchAt: null,
+    autoStarted,
     settings
   };
   await setState(state);
@@ -478,6 +482,48 @@ async function finishSession() {
   chrome.action.setBadgeBackgroundColor({ color: '#10b981' });
   setTimeout(() => chrome.action.setBadgeText({ text: '' }), 60000);
 }
+
+// ─── Daily auto-run ──────────────────────────────────────────
+// With "Auto-run when I open Bing" on, the first bing.com page load of the
+// day starts a session in its own background tab, like pressing "Bing it!".
+
+let _autoStarting = false;
+
+function isBingUrl(url) {
+  try {
+    const host = new URL(url).hostname;
+    return host === 'www.bing.com' || host === 'bing.com';
+  } catch { return false; }
+}
+
+function isToday(ts) {
+  return !!ts && !isFromEarlierDay(ts);
+}
+
+async function maybeAutoRun() {
+  if (_autoStarting) return;
+  _autoStarting = true;
+  try {
+    const settings = await loadSettings();
+    if (!settings.autoRunOnBing) return;
+
+    const state = await getState();
+    if (state && state.isRunning) return;
+
+    const { lastAutoRunAt, lastSessionAt } = await chrome.storage.local.get(['lastAutoRunAt', 'lastSessionAt']);
+    if (isToday(lastAutoRunAt)) return;
+    if (settings.autoRunSkipIfRan && isToday(lastSessionAt)) return;
+
+    await chrome.storage.local.set({ lastAutoRunAt: Date.now() });
+    startSession(settings.defaultSearchCount, true);
+  } finally {
+    _autoStarting = false;
+  }
+}
+
+chrome.tabs.onUpdated.addListener((_tabId, info, tab) => {
+  if (info.status === 'complete' && isBingUrl(tab.url)) maybeAutoRun();
+});
 
 // ─── Event wiring ────────────────────────────────────────────
 

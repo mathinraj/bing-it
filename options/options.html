@@ -25,7 +25,7 @@
           Tour
         </button>
       </div>
-      <p class="subtitle">bing it v1.5.3</p>
+      <p class="subtitle">bing it v1.6.0</p>
     </header>
 
     <!-- Update banner -->
@@ -190,6 +190,35 @@
         </div>
         <label class="switch">
           <input type="checkbox" id="includeDelay">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Daily auto-run -->
+    <section class="card" id="card-autorun">
+      <div class="card-header">
+        <h2>Daily Auto-run</h2>
+        <span class="info-icon" tabindex="0" data-tooltip="Turn this on and you never have to open the popup. The first time you open bing.com each day, a session starts on its own with your default search count, in a background tab. It runs at most once a day.">i</span>
+      </div>
+      <p class="card-hint">Start a session on its own once a day.</p>
+      <div class="field-row toggle-row">
+        <div>
+          <label for="autoRun">Auto-run when I open Bing</label>
+          <p class="field-hint">The first time you open bing.com each day, it starts a session with your default search count.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoRun">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="field-row toggle-row">
+        <div>
+          <label for="autoSkip">Skip if I already ran today</label>
+          <p class="field-hint">If you started a session yourself earlier today, auto-run waits until tomorrow.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoSkip" checked>
           <span class="slider"></span>
         </label>
       </div>

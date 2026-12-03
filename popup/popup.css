@@ -354,6 +354,26 @@ input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
   margin-bottom: 16px;
 }
 
+/* ── Auto-run note ──────────────────── */
+.auto-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+}
+.auto-note::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
 /* ── Footer ─────────────────────────── */
 footer {
   display: flex;

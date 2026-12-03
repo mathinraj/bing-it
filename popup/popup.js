@@ -57,6 +57,7 @@ const elQuery    = $('#queryText');
 const elTrends   = $('#trendsText');
 const elElapsed  = $('#elapsed');
 const elSummary  = $('#doneSummary');
+const elAutoNote = $('#autoNote');
 
 // ── Load default count from settings ──
 chrome.storage.local.get('basSettings', d => {
@@ -170,10 +171,36 @@ function showView(name) {
   elDone.classList.toggle('hidden', name !== 'done');
 }
 
+// ── Auto-run note ──
+function isToday(ts) {
+  return !!ts && new Date(ts).toDateString() === new Date().toDateString();
+}
+
+async function renderAutoNote(state) {
+  const d = await chrome.storage.local.get(['basSettings', 'lastAutoRunAt', 'lastSessionAt']);
+  const s = d.basSettings || {};
+  if (!s.autoRunOnBing) { elAutoNote.classList.add('hidden'); return; }
+
+  let text;
+  if (state && state.isRunning && state.autoStarted) {
+    text = 'Started automatically when you opened Bing';
+  } else if (isToday(d.lastAutoRunAt)) {
+    const at = new Date(d.lastAutoRunAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    text = `Auto-run started today at ${at}`;
+  } else if (s.autoRunSkipIfRan !== false && isToday(d.lastSessionAt)) {
+    text = 'Auto-run skipped today, you already ran a session';
+  } else {
+    text = 'Auto-run on: starts the next time you open Bing';
+  }
+  elAutoNote.textContent = text;
+  elAutoNote.classList.remove('hidden');
+}
+
 // ── Poll ──
 async function poll() {
   const state = await chrome.runtime.sendMessage({ action: 'getState' });
   render(state);
+  renderAutoNote(state);
 }
 poll();
 setInterval(poll, 1000);

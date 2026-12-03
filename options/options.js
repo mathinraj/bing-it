@@ -30,7 +30,9 @@ const DEFAULTS = {
   coffeeBreakFixed: false,
   useTrends: true,
   scrollEnabled: false,
-  includeDelayInReading: false
+  includeDelayInReading: false,
+  autoRunOnBing: false,
+  autoRunSkipIfRan: true
 };
 
 const el = {
@@ -51,6 +53,8 @@ const el = {
   useTrends:     document.getElementById('useTrends'),
   scrollEnabled: document.getElementById('scrollEnabled'),
   includeDelay:  document.getElementById('includeDelay'),
+  autoRun:       document.getElementById('autoRun'),
+  autoSkip:      document.getElementById('autoSkip'),
   toast:         document.getElementById('toast')
 };
 
@@ -69,9 +73,12 @@ chrome.storage.local.get(SETTINGS_KEY, d => {
   el.useTrends.checked     = s.useTrends;
   el.scrollEnabled.checked = s.scrollEnabled;
   el.includeDelay.checked  = s.includeDelayInReading;
+  el.autoRun.checked       = s.autoRunOnBing;
+  el.autoSkip.checked      = s.autoRunSkipIfRan;
   syncDelayUI();
   syncCoffeeUI();
   syncBehaviorUI();
+  syncAutoRunUI();
 });
 
 function syncDelayUI() {
@@ -97,6 +104,12 @@ function syncBehaviorUI() {
   if (!scrollOn) el.includeDelay.checked = false;
 }
 
+function syncAutoRunUI() {
+  const on = el.autoRun.checked;
+  el.autoSkip.disabled = !on;
+  el.autoSkip.closest('.toggle-row').style.opacity = on ? '1' : '0.35';
+}
+
 let toastTimer;
 function save() {
   const s = {
@@ -111,7 +124,9 @@ function save() {
     coffeeBreakMaxSec:   Math.max(10, +el.coffeeMax.value || DEFAULTS.coffeeBreakMaxSec),
     useTrends:             el.useTrends.checked,
     scrollEnabled:         el.scrollEnabled.checked,
-    includeDelayInReading: el.includeDelay.checked
+    includeDelayInReading: el.includeDelay.checked,
+    autoRunOnBing:         el.autoRun.checked,
+    autoRunSkipIfRan:      el.autoSkip.checked
   };
   if (s.delayMaxSec < s.delayMinSec) s.delayMaxSec = s.delayMinSec;
   if (s.coffeeBreakMaxSec < s.coffeeBreakMinSec) s.coffeeBreakMaxSec = s.coffeeBreakMinSec;
@@ -128,6 +143,7 @@ document.querySelectorAll('input').forEach(inp => {
     if (inp === el.coffeeEnabled || inp === el.coffeeFixed) syncCoffeeUI();
     if (inp === el.delayFixed) syncDelayUI();
     if (inp === el.scrollEnabled) syncBehaviorUI();
+    if (inp === el.autoRun) syncAutoRunUI();
     save();
   });
 });
@@ -308,6 +324,11 @@ const TOUR_STEPS = [
     target: 'card-behavior',
     title: 'Behavior Settings',
     desc: 'Google Trends pulls real trending topics as search queries, so your searches look diverse and current. Scroll simulates reading the results page. "Include delay in reading time" makes the delay timer run during scrolling so sessions finish faster.'
+  },
+  {
+    target: 'card-autorun',
+    title: 'Daily Auto-run',
+    desc: 'Turn on "Auto-run when I open Bing" and the first time you open bing.com each day, a session starts by itself with your default search count. "Skip if I already ran today" stops it from running again if you already started one yourself.'
   },
   {
     target: 'card-feedback',
