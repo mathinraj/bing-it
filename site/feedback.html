@@ -1,105 +1,38 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-tone="night">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Feedback — Bing it</title>
   <meta name="description" content="Report bugs, request features, or share feedback about the Bing it extension.">
-  <meta name="theme-color" content="#ffe500">
+  <meta name="theme-color" content="#0b1026">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site.min.css">
-  <style>
-    .fb { min-height: 100vh; padding: calc(var(--top) + 7vh) calc(var(--inset) + 24px) 12vh; background: #F3F2EE; }
-    .fb__wrap { max-width: 640px; margin: 0 auto; }
-    .fb__head h1 { margin: 0; font: 700 clamp(2.3rem, 4vw, 3.2rem)/1 var(--sc-font-display); letter-spacing: -0.035em; }
-    .fb__head p { margin: 12px 0 0; font-size: 16px; color: var(--sc-ink-soft); max-width: 52ch; }
-    .fb__head { margin-bottom: 32px; }
-
-    .uninstall { display: none; margin-bottom: 28px; padding: 18px 20px; border-radius: 14px; background: var(--brand); color: var(--ink); }
-    .uninstall.visible { display: block; }
-    .uninstall h3 { margin: 0 0 4px; font: 700 1.15rem/1.2 var(--sc-font-display); letter-spacing: -0.015em; }
-    .uninstall p { margin: 0; font-size: 14px; }
-
-    .fb__card { padding: 24px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgb(40 36 20 / 0.06), 0 14px 34px -16px rgb(40 36 20 / 0.24); }
-    .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 24px; padding: 4px; border-radius: 12px; background: #F1F0EB; }
-    .type-btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--sc-ink-soft); font: 600 14px var(--sc-font-text); transition: background-color 150ms var(--sc-ease-out), color 150ms var(--sc-ease-out), transform 100ms var(--sc-ease-out); }
-    .type-btn svg { width: 17px; height: 17px; }
-    @media (hover: hover) and (pointer: fine) { .type-btn:hover { color: var(--ink); } }
-    .type-btn:active { transform: scale(0.97); }
-    .type-btn.selected { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgb(40 36 20 / 0.12), 0 2px 8px -2px rgb(40 36 20 / 0.12); }
-
-    .form-group { margin-bottom: 20px; }
-    .form-label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
-    .form-input { width: 100%; padding: 12px 14px; border: 1px solid #DCDAD2; border-radius: 10px; background: #FAFAF7; color: var(--ink); font: 15px/1.5 var(--sc-font-text); transition: border-color 140ms var(--sc-ease-out); }
-    .form-input:hover { border-color: #C8C5BB; }
-    .form-input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
-    .form-input::placeholder { color: #8A877E; }
-    textarea.form-input { min-height: 140px; resize: vertical; }
-    .form-input.error { border-color: #e23744; }
-    .form-error { margin: 6px 0 0; font-size: 13px; color: #c62f3b; }
-
-    .btn-submit { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 50px; border: 0; border-radius: 12px; background: var(--ink); color: var(--brand); font: 650 15px var(--sc-font-text); transition: background-color 150ms var(--sc-ease-out), transform 100ms var(--sc-ease-out); }
-    .btn-submit svg { width: 16px; height: 16px; }
-    @media (hover: hover) and (pointer: fine) { .btn-submit:hover:not(:disabled) { background: #2A2934; } }
-    .btn-submit:active { transform: scale(0.98); }
-    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-submit:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-
-    .success { text-align: center; padding: 48px 24px; }
-    .success__icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 50%; background: var(--brand); }
-    .success__icon svg { width: 28px; height: 28px; }
-    .success h2 { margin: 0 0 8px; font: 700 1.6rem/1.1 var(--sc-font-display); letter-spacing: -0.02em; }
-    .success p { margin: 0 auto 24px; max-width: 40ch; font-size: 15px; color: var(--sc-ink-soft); }
-    .btn-outline { height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #F1F0EB; color: var(--ink); font: 600 14px var(--sc-font-text); }
-    .btn-outline:hover { background: #E7E5DE; }
-
-    .fb__foot { margin-top: 28px; font-size: 13px; color: var(--sc-ink-soft); }
-    .fb__foot a { color: var(--ink); font-weight: 600; }
-
-    .toast { position: fixed; left: 50%; bottom: calc(var(--inset) + 24px); z-index: 90; padding: 12px 20px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); opacity: 0; transform: translate(-50%, 12px); transition: opacity 200ms var(--sc-ease-out), transform 200ms var(--sc-ease-out); pointer-events: none; }
-    .toast.visible { opacity: 1; transform: translate(-50%, 0); }
-    .toast.error { background: #c62f3b; }
-    .hidden { display: none !important; }
-
-    @media (max-width: 560px) {
-      .types { grid-template-columns: 1fr; }
-      .fb { padding: calc(var(--top) + 24px) calc(var(--inset) + 12px) 10vh; }
-      .fb__card { padding: 18px; }
-    }
-  </style>
 </head>
 <body>
-  <div class="desk" aria-hidden="true"></div>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="stars" aria-hidden="true"></div>
 
-  <header class="chrome">
-    <div class="chrome__strip">
-      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-      <nav class="tabs" aria-label="Site" tabindex="-1">
-        <a class="tab" href="/"><svg class="tab__ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#16151d"/><path d="M7 12l3 3 7-7" stroke="#ffe500" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="tab__t">bing it</span></a>
-        <a class="tab" href="/feedback" aria-current="page"><svg class="tab__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="tab__t">Feedback</span></a>
-      </nav>
-    </div>
-    <div class="chrome__bar">
-      <div class="omnibox"><svg class="omnibox__ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="omnibox__url">bingit.vercel.app/feedback</span></div>
-      <a class="ext" href="/" aria-label="bing it home"><svg class="ext__ic" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="26" fill="#FFE500"/><path d="M36 66L52 82L92 42" stroke="#16151d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a>
-    </div>
+  <header class="top">
+    <a class="mark" href="/"><svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="26" fill="#FFE500"/><path d="M36 66L52 82L92 42" stroke="#15182a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>bing it</a>
+    <div class="top__right"><a class="top__link" href="/" style="display:inline">Home</a><a class="cta cta--sm" href="https://chrome.google.com/webstore/detail/gldhjncdmgpileambimhpjmeoejgclen" target="_blank" rel="noopener">Add to Chrome</a></div>
   </header>
 
-  <main class="fb">
-    <div class="fb__wrap">
+  <main class="page">
+    <div class="page__in">
+      <div class="page-header">
+        <h1>Send feedback</h1>
+        <p class="lede">Found a bug, have an idea, or just want to say something? It all goes straight to the developer.</p>
+      </div>
+
       <div class="uninstall" id="uninstallBanner">
         <h3>Sorry to see you go.</h3>
         <p>Would you tell us why you uninstalled? It helps make the next version better.</p>
       </div>
 
-      <div class="fb__head page-header">
-        <h1>Send feedback</h1>
-        <p>Found a bug, have an idea, or just want to say something? It all goes straight to the developer.</p>
-      </div>
-
-      <div class="fb__card">
+      <div class="card">
         <form id="feedbackForm">
           <div class="types" role="group" aria-label="Feedback type">
             <button type="button" class="type-btn selected" data-type="bug">
@@ -134,14 +67,14 @@
         </form>
 
         <div class="success hidden" id="successCard">
-          <div class="success__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#16151d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="success__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#15182a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <h2>Feedback sent.</h2>
           <p>Thank you for taking the time. It helps make bing it better.</p>
           <button type="button" class="btn-outline" id="resetBtn">Send another</button>
         </div>
       </div>
 
-      <p class="fb__foot">Built by <a href="https://mathinraj.is-a.dev" target="_blank" rel="noopener">Mathinraj</a> · <a href="/">Back to bing it</a></p>
+      <p class="page__foot">Built by <a href="https://www.linkedin.com/in/mathinraj/" target="_blank" rel="noopener">Mathinraj</a> · <a href="/">Back to bing it</a></p>
     </div>
   </main>
 
