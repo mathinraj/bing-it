@@ -1,7 +1,9 @@
-const ALARM_NAME    = 'bas-next-search';
-const WATCHDOG_NAME = 'bas-watchdog';
-const STATE_KEY     = 'searchState';
-const SETTINGS_KEY  = 'basSettings';
+const ALARM_NAME          = 'bas-next-search';
+const WATCHDOG_NAME       = 'bas-watchdog';
+const CLOSE_TAB_ALARM     = 'bas-close-tab';
+const CLOSE_TAB_DELAY_SEC = 10;
+const STATE_KEY           = 'searchState';
+const SETTINGS_KEY        = 'basSettings';
 
 const DEFAULT_SETTINGS = {
   defaultSearchCount: 30,
@@ -29,11 +31,19 @@ const randF  = (lo, hi) => Math.random() * (hi - lo) + lo;
 
 let _executing = false;
 let _nextTimer = null;
+let _closeTimer = null;
 
 function clearNextTimer() {
   if (_nextTimer !== null) {
     clearTimeout(_nextTimer);
     _nextTimer = null;
+  }
+}
+
+function clearCloseTimer() {
+  if (_closeTimer !== null) {
+    clearTimeout(_closeTimer);
+    _closeTimer = null;
   }
 }
 
@@ -138,8 +148,10 @@ async function setState(s) {
 }
 async function clearState() {
   clearNextTimer();
+  clearCloseTimer();
   await chrome.storage.local.remove(STATE_KEY);
   await chrome.alarms.clear(ALARM_NAME);
+  await chrome.alarms.clear(CLOSE_TAB_ALARM);
   stopWatchdog();
   stopKeepalive();
   chrome.action.setBadgeText({ text: '' });
@@ -469,7 +481,9 @@ async function startSession(count, autoStarted = false) {
 
 async function stopSession() {
   clearNextTimer();
+  clearCloseTimer();
   await chrome.alarms.clear(ALARM_NAME);
+  await chrome.alarms.clear(CLOSE_TAB_ALARM);
   stopWatchdog();
   stopKeepalive();
 
@@ -486,9 +500,22 @@ async function stopSession() {
   chrome.action.setBadgeText({ text: '' });
 }
 
+async function closeCompletedTab() {
+  clearCloseTimer();
+  await chrome.alarms.clear(CLOSE_TAB_ALARM);
+  const settings = await loadSettings();
+  if (!settings.autoCloseTab) return;
+  const state = await getState();
+  if (!state || state.status !== 'complete' || state.tabId == null) return;
+  try { await chrome.tabs.remove(state.tabId); }
+  catch { /* tab may already be closed */ }
+}
+
 async function finishSession() {
   clearNextTimer();
+  clearCloseTimer();
   await chrome.alarms.clear(ALARM_NAME);
+  await chrome.alarms.clear(CLOSE_TAB_ALARM);
   stopWatchdog();
   stopKeepalive();
 
@@ -507,8 +534,12 @@ async function finishSession() {
   if (state && state.tabId != null) {
     const settings = await loadSettings();
     if (settings.autoCloseTab) {
-      try { await chrome.tabs.remove(state.tabId); }
-      catch { /* tab may already be closed */ }
+      // chrome.alarms clamps delays below 30s in packed MV3 extensions
+      chrome.alarms.create(CLOSE_TAB_ALARM, { delayInMinutes: CLOSE_TAB_DELAY_SEC / 60 });
+      _closeTimer = setTimeout(() => {
+        _closeTimer = null;
+        closeCompletedTab();
+      }, CLOSE_TAB_DELAY_SEC * 1000);
     }
   }
 }
@@ -560,6 +591,8 @@ chrome.tabs.onUpdated.addListener((_tabId, info, tab) => {
 chrome.alarms.onAlarm.addListener(async alarm => {
   if (alarm.name === ALARM_NAME) {
     executeSearch();
+  } else if (alarm.name === CLOSE_TAB_ALARM) {
+    closeCompletedTab();
   } else if (alarm.name === WATCHDOG_NAME) {
     // Recovery: if a scheduled search was missed, trigger it now
     if (_executing) return;

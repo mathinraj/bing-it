@@ -40,7 +40,7 @@ Works on **Google Chrome** and **Microsoft Edge**
 | 🗂️ | **500+ Fallback Queries** | Diverse built-in pool across 20+ categories when Trends is unavailable |
 | ⚙️ | **Fully Configurable** | Control delays, break frequency, break duration, and reading overlap |
 | 🔄 | **Background Execution** | Searches run in an inactive tab — keep using your browser normally |
-| 🧹 | **Auto-close Tab** | Optionally closes the background search tab automatically once a session completes |
+| 🧹 | **Auto-close Tab** | Optionally closes the background search tab 10 seconds after a session completes |
 
 ---
 

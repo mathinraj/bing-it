@@ -341,7 +341,7 @@ const TOUR_STEPS = [
   {
     target: 'card-autoclose',
     title: 'Auto-close Tab',
-    desc: 'Turn this on to automatically close the background Bing tab once all searches are complete. Leave it off if you prefer to keep the tab open after a session finishes.'
+    desc: 'Turn this on to automatically close the background Bing tab 10 seconds after all searches are complete. Leave it off if you prefer to keep the tab open after a session finishes.'
   },
   {
     target: 'card-coffee',
