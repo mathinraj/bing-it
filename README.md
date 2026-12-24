@@ -40,6 +40,7 @@ Works on **Google Chrome** and **Microsoft Edge**
 | 🗂️ | **500+ Fallback Queries** | Diverse built-in pool across 20+ categories when Trends is unavailable |
 | ⚙️ | **Fully Configurable** | Control delays, break frequency, break duration, and reading overlap |
 | 🔄 | **Background Execution** | Searches run in an inactive tab — keep using your browser normally |
+| 🧹 | **Auto-close Tab** | Optionally closes the background search tab automatically once a session completes |
 
 ---
 
@@ -68,7 +69,7 @@ Works on **Google Chrome** and **Microsoft Edge**
 1. **Sign in** to your Microsoft account in the browser
 2. Click the extension icon → set search count → **Bing it!**
 3. A background Bing tab opens with a **floating timer overlay**
-4. Open **Settings** to customize delays, coffee breaks, and scrolling behavior
+4. Open **Settings** to customize delays, coffee breaks, scrolling, and auto-closing the tab when done
 5. Click **Stop** at any time to cancel
 
 ---

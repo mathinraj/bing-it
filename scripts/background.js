@@ -16,6 +16,7 @@ const DEFAULT_SETTINGS = {
   useTrends: true,
   includeDelayInReading: false,
   scrollEnabled: false,
+  autoCloseTab: false,
   autoRunOnBing: false,
   autoRunSkipIfRan: true
 };
@@ -481,6 +482,14 @@ async function finishSession() {
   chrome.action.setBadgeText({ text: '\u2713' });
   chrome.action.setBadgeBackgroundColor({ color: '#10b981' });
   setTimeout(() => chrome.action.setBadgeText({ text: '' }), 60000);
+
+  if (state && state.tabId != null) {
+    const settings = await loadSettings();
+    if (settings.autoCloseTab) {
+      try { await chrome.tabs.remove(state.tabId); }
+      catch { /* tab may already be closed */ }
+    }
+  }
 }
 
 // ─── Daily auto-run ──────────────────────────────────────────

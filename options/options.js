@@ -31,6 +31,7 @@ const DEFAULTS = {
   useTrends: true,
   scrollEnabled: false,
   includeDelayInReading: false,
+  autoCloseTab: false,
   autoRunOnBing: false,
   autoRunSkipIfRan: true
 };
@@ -56,6 +57,7 @@ const el = {
   scrollEnabled: document.getElementById('scrollEnabled'),
   includeDelay:  document.getElementById('includeDelay'),
   includeDelayRow: document.getElementById('includeDelayRow'),
+  autoCloseTab:  document.getElementById('autoCloseTab'),
   autoRun:       document.getElementById('autoRun'),
   autoSkip:      document.getElementById('autoSkip'),
   autoSkipRow:   document.getElementById('autoSkipRow'),
@@ -79,6 +81,7 @@ chrome.storage.local.get(SETTINGS_KEY, d => {
   el.useTrends.checked     = s.useTrends;
   el.scrollEnabled.checked = s.scrollEnabled;
   el.includeDelay.checked  = s.includeDelayInReading;
+  el.autoCloseTab.checked  = s.autoCloseTab;
   el.autoRun.checked       = s.autoRunOnBing;
   el.autoSkip.checked      = s.autoRunSkipIfRan;
   syncDelayUI();
@@ -126,6 +129,7 @@ function save() {
     useTrends:             el.useTrends.checked,
     scrollEnabled:         el.scrollEnabled.checked,
     includeDelayInReading: el.includeDelay.checked,
+    autoCloseTab:          el.autoCloseTab.checked,
     autoRunOnBing:         el.autoRun.checked,
     autoRunSkipIfRan:      el.autoSkip.checked
   };
@@ -318,6 +322,11 @@ const TOUR_STEPS = [
     target: 'card-delay',
     title: 'Delay Between Searches',
     desc: 'After each search, the extension waits before doing the next one. "Fixed" means the same wait every time (e.g. 10 seconds). "Random" picks a wait between two values each time, which looks more natural.'
+  },
+  {
+    target: 'card-autoclose',
+    title: 'Auto-close Tab',
+    desc: 'Turn this on to automatically close the background Bing tab once all searches are complete. Leave it off if you prefer to keep the tab open after a session finishes.'
   },
   {
     target: 'card-coffee',
