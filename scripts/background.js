@@ -28,6 +28,14 @@ const rand   = (lo, hi) => Math.floor(Math.random() * (hi - lo + 1)) + lo;
 const randF  = (lo, hi) => Math.random() * (hi - lo) + lo;
 
 let _executing = false;
+let _nextTimer = null;
+
+function clearNextTimer() {
+  if (_nextTimer !== null) {
+    clearTimeout(_nextTimer);
+    _nextTimer = null;
+  }
+}
 
 function shuffle(arr) {
   const a = [...arr];
@@ -129,6 +137,7 @@ async function setState(s) {
   await chrome.storage.local.set({ [STATE_KEY]: s });
 }
 async function clearState() {
+  clearNextTimer();
   await chrome.storage.local.remove(STATE_KEY);
   await chrome.alarms.clear(ALARM_NAME);
   stopWatchdog();
@@ -314,11 +323,13 @@ async function executeSearch() {
   try {
     const state = await getState();
     if (!state || !state.isRunning) return;
+    clearNextTimer();
+    await chrome.alarms.clear(ALARM_NAME);
     if (state.currentIndex >= state.totalSearches) { await finishSession(); return; }
 
     const query = state.queries[state.currentIndex];
     const num   = state.currentIndex + 1;
-    const cfg   = state.settings || DEFAULT_SETTINGS;
+    const cfg   = await loadSettings();
 
     state.status    = 'searching';
     state.lastQuery = query;
@@ -407,7 +418,15 @@ async function executeSearch() {
 
     if (onBreak) badge(state.currentIndex, state.totalSearches, '#eab308');
 
-    chrome.alarms.create(ALARM_NAME, { delayInMinutes: Math.max(0.08, delaySec / 60) });
+    clearNextTimer();
+    chrome.alarms.create(ALARM_NAME, { delayInMinutes: delaySec / 60 });
+    if (delaySec < 30) {
+      // chrome.alarms clamps delays below 30s in packed MV3 extensions
+      _nextTimer = setTimeout(() => {
+        _nextTimer = null;
+        executeSearch();
+      }, delaySec * 1000);
+    }
   } finally {
     _executing = false;
     stopKeepalive();
@@ -449,6 +468,7 @@ async function startSession(count, autoStarted = false) {
 }
 
 async function stopSession() {
+  clearNextTimer();
   await chrome.alarms.clear(ALARM_NAME);
   stopWatchdog();
   stopKeepalive();
@@ -467,6 +487,7 @@ async function stopSession() {
 }
 
 async function finishSession() {
+  clearNextTimer();
   await chrome.alarms.clear(ALARM_NAME);
   stopWatchdog();
   stopKeepalive();

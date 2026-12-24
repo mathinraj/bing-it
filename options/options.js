@@ -115,12 +115,12 @@ function syncAutoRunUI() {
 }
 
 let toastTimer;
-function save() {
+function save({ syncInputs = true } = {}) {
   const s = {
     defaultSearchCount:  Math.max(1, Math.min(500, +el.defaultCount.value || DEFAULTS.defaultSearchCount)),
     delayFixed:          el.delayFixed.checked,
-    delayMinSec:         Math.max(10, +el.delayMin.value || DEFAULTS.delayMinSec),
-    delayMaxSec:         Math.max(10, +el.delayMax.value || DEFAULTS.delayMaxSec),
+    delayMinSec:         Math.max(2, Math.min(600, +el.delayMin.value || DEFAULTS.delayMinSec)),
+    delayMaxSec:         Math.max(2, Math.min(600, +el.delayMax.value || DEFAULTS.delayMaxSec)),
     coffeeBreakEnabled:  el.coffeeEnabled.checked,
     coffeeBreakEvery:    Math.max(2, +el.coffeeEvery.value || DEFAULTS.coffeeBreakEvery),
     coffeeBreakFixed:    el.coffeeFixed.checked,
@@ -136,12 +136,27 @@ function save() {
   if (s.delayMaxSec < s.delayMinSec) s.delayMaxSec = s.delayMinSec;
   if (s.coffeeBreakMaxSec < s.coffeeBreakMinSec) s.coffeeBreakMaxSec = s.coffeeBreakMinSec;
 
+  if (syncInputs) {
+    el.delayMin.value = s.delayMinSec;
+    el.delayMax.value = s.delayMaxSec;
+  }
+
   chrome.storage.local.set({ [SETTINGS_KEY]: s });
 
   clearTimeout(toastTimer);
   el.toast.classList.remove('hidden');
   toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 1400);
 }
+
+[el.delayMin, el.delayMax].forEach(inp => {
+  inp.addEventListener('input', () => {
+    const raw = inp.value.trim();
+    const v = Number(raw);
+    if (raw !== '' && Number.isFinite(v) && v >= 2 && v <= 600) {
+      save({ syncInputs: false });
+    }
+  });
+});
 
 document.querySelectorAll('input').forEach(inp => {
   inp.addEventListener('change', () => {
