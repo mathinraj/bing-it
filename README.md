@@ -74,6 +74,19 @@ Works on **Google Chrome** and **Microsoft Edge**
 
 ---
 
+## Development
+
+### Bumping the version
+
+```bash
+python3 dev-tools/bump-version.py          # prompts for the new version
+python3 dev-tools/bump-version.py 1.4.2    # or pass it directly
+```
+
+Reads the current version from `manifest.json` and updates it in the manifest, this README's badge, the popup and options pages, and the website (`site/index.html`). Nothing is changed unless every location matches exactly once. Release notes (`pages/whats-new.html`) are release-specific, so edit them by hand. The script does not commit.
+
+---
+
 ## Disclaimer
 
 > This extension is provided for **educational purposes**. Automating searches may violate Microsoft's Terms of Service. Use at your own risk — you are solely responsible for how you use this tool.
